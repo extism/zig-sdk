@@ -2,7 +2,7 @@ const std = @import("std");
 const Manifest = @import("manifest.zig").Manifest;
 const Function = @import("function.zig");
 const CancelHandle = @import("cancel_handle.zig");
-const c = @import("ffi.zig");
+const c = @import("extism_c");
 const CompiledPlugin = @import("compiled_plugin.zig");
 
 const Self = @This();
@@ -43,7 +43,7 @@ pub fn init(allocator: std.mem.Allocator, data: []const u8, functions: []const F
 
 /// Create a new plugin from the given manifest
 pub fn initFromManifest(allocator: std.mem.Allocator, manifest: Manifest, functions: []const Function, wasi: bool) !Self {
-    const json = try std.json.stringifyAlloc(allocator, manifest, .{ .emit_null_optional_fields = false });
+    const json = try std.json.Stringify.valueAlloc(allocator, manifest, .{ .emit_null_optional_fields = false });
     defer allocator.free(json);
     return init(allocator, json, functions, wasi);
 }
@@ -107,7 +107,7 @@ pub fn callWithContext(self: *Self, function_name: []const u8, input: []const u8
 
 /// Set configuration values
 pub fn setConfig(self: *Self, allocator: std.mem.Allocator, config: std.json.ArrayHashMap([]const u8)) !void {
-    const config_json = try std.json.stringifyAlloc(allocator, config, .{ .emit_null_optional_fields = false });
+    const config_json = try std.json.Stringify.valueAlloc(allocator, config, .{ .emit_null_optional_fields = false });
     defer allocator.free(config_json);
     _ = c.extism_plugin_config(self.ptr, config_json.ptr, @as(u64, config_json.len));
 }
